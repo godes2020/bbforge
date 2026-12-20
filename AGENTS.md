@@ -1,35 +1,36 @@
-# Инструкции для ИИ-агентов (Codex, Claude Code, Cursor и др.)
+# Instructions for AI agents (Codex, Claude Code, Cursor, etc.)
 
-Этот проект — bbforge, движок «Blockbench для ИИ». Модели делаются текстовыми скриптами `.bbf`.
+This project is bbforge, a "Blockbench for AI" engine. Models are written as `.bbf` text scripts.
 
-## Рабочий цикл
+## Workflow
 
-1. Прочитай справку языка: `bin\bbforge.exe spec`.
-2. Напиши скрипт в `models\<имя>.bbf`.
-3. Собери модель: `bin\bbforge.exe build models\<имя>.bbf -o out\<имя>.bbmodel --png out\<имя>.png --view quad`.
-4. Открой `out\<имя>.png` и посмотри на модель. Исправь скрипт и собери снова. Ошибки содержат номер строки.
-5. Отрендерь анимацию: `bin\bbforge.exe render models\<имя>.bbf -o out\<имя>_walk.gif --anim walk`. Вращение: `--turntable 36`.
-6. `out\<имя>.bbmodel` открывается в Blockbench как Generic Model.
+1. Read the language reference: `bin\bbforge.exe spec`.
+2. Write the script to `models\<name>.bbf`.
+3. Build: `bin\bbforge.exe build models\<name>.bbf -o out\<name>.bbmodel --png out\<name>.png --view quad`.
+4. Open `out\<name>.png` and look at the model. Fix the script and rebuild. Errors include the line number.
+5. Render an animation: `bin\bbforge.exe render models\<name>.bbf -o out\<name>_walk.gif --anim walk`. Turntable: `--turntable 36`.
+6. `out\<name>.bbmodel` opens in Blockbench as a Generic Model.
 
-## Правила
+## Rules
 
-- Не редактируй `.bbmodel` руками и не считай UV: это делает движок.
-- Моделируй одну сторону, вторую делай через `mirror` (кость) или `mx` (куб).
-- Цвет задавай через `pal`, `c`, `mat`. Через `px` рисуй только детали.
-- Pivot `@` ставь в сустав. Кубы должны касаться друг друга.
-- Посмотреть структуру модели: `bin\bbforge.exe inspect models\<имя>.bbf`.
-- Примеры: `examples\fox.bbf`, `examples\chest.bbf`.
+- Do not edit `.bbmodel` by hand and do not compute UVs: the engine does that.
+- Model one side; make the other with `mirror` (bone) or `mx` (cube).
+- Set colors with `pal`, `c` and `mat`. Use `px` only for details.
+- Put the pivot `@` at the joint. Cubes must touch each other.
+- Show the model structure: `bin\bbforge.exe inspect models\<name>.bbf`.
+- Examples: `examples\fox.bbf`, `examples\chest.bbf`.
+- If the repo is built from source, the binary is `target\release\bbforge.exe` instead of `bin\bbforge.exe`.
 
-## MCP (если агент поддерживает stdio MCP)
+## MCP (if the agent supports stdio MCP)
 
-Команда сервера: `bin\bbforge.exe mcp`. Инструменты: `bb_spec`, `bb_build`, `bb_render`, `bb_inspect`.
+Server command: `bin\bbforge.exe mcp`. Tools: `bb_spec`, `bb_build`, `bb_render`, `bb_inspect`.
 
 Codex (`%USERPROFILE%\.codex\config.toml`):
 
 ```toml
 [mcp_servers.bbforge]
-command = "C:\\Users\\<you>\\Desktop\\bbforge\\bin\\bbforge.exe"
+command = "C:\\path\\to\\bbforge\\bin\\bbforge.exe"
 args = ["mcp"]
 ```
 
-Claude Code: `claude mcp add bbforge -- "<путь>\bin\bbforge.exe" mcp`
+Claude Code: `claude mcp add bbforge -- "<path>\bin\bbforge.exe" mcp`

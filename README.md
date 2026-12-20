@@ -1,60 +1,50 @@
 # bbforge
 
-Headless-«Blockbench для ИИ» на Rust. ИИ пишет короткий текстовый скрипт, bbforge выдаёт:
+**A headless "Blockbench for AI", written in Rust.** An AI writes a short text script; bbforge turns it into:
 
-- `.bbmodel` формата **Generic Model** с текстурой внутри: открывается в Blockbench (проверено на 5.2.4);
-- автоматическую UV-развёртку и процедурную текстуру: ИИ не считает UV и не рисует 64×64 пикселей вручную;
-- анимации Blockbench: rotation/position/scale, linear/smooth(catmullrom)/step, loop/once/hold;
-- рендер на CPU без GPU: PNG, сетку из 4 видов, вращение (turntable), проигрывание анимации в GIF/MP4/папку PNG.
+- a **Blockbench Generic Model** (`.bbmodel`) with an embedded texture (verified in Blockbench 5.2.4);
+- **automatic UV mapping and procedural textures**: the AI never computes UVs or paints 64×64 pixels by hand;
+- **Blockbench animations**: rotation/position/scale, linear/smooth (catmullrom)/step, loop/once/hold;
+- **CPU renders**, no GPU needed: PNG, a 4-view sheet, turntables and animation playback as GIF/MP4/PNG frames.
 
-Повороты и знаки анимации совпадают с Blockbench (Euler ZYX, любые углы). Это проверяют тесты в `tests/parity.rs`: эталонные числа сняты из живого Blockbench.
+Rotations and animation signs match Blockbench exactly (Euler ZYX, any angle). `tests/parity.rs` checks this against reference values captured from a live Blockbench.
 
 ![demo](docs/fox_quad.png)
 
-## Почему экономнее Blender/MCP-кликов
+![walk](docs/fox_walk.gif) ![spin](docs/fox_spin.gif)
 
-| | Blockbench MCP (по одному кубу) | bbforge |
+**Download:** [Releases](https://github.com/godes2020/bbforge/releases) · **Install and usage guide:** [GUIDE.md](GUIDE.md)
+
+## Why it saves AI tokens
+
+| | Blockbench MCP (one cube per call) | bbforge |
 |---|---|---|
-| Лиса с 4 ногами, хвостом, 2 анимациями | десятки вызовов инструментов, UV вручную | 1 вызов, ~30 строк |
-| Симметрия | дублировать и править | `mirror` / `mx` |
-| Текстура | рисовать пиксели | `c`, `mat`, `pal` + точечный `px` |
-| Проверка | скриншоты по одному | превью из 4 видов в ответе на build |
-| Ошибки | исключения JS | `line 3: expected size WxHxD` |
+| Fox with 4 legs, tail and 2 animations | dozens of tool calls, manual UVs | 1 call, ~30 lines |
+| Symmetry | duplicate and edit | `mirror` / `mx` |
+| Texture | paint pixels | `c`, `mat`, `pal` + small `px` details |
+| Checking the result | screenshots one by one | 4-view preview returned by `build` |
+| Errors | JS exceptions | `line 3: expected size WxHxD` |
 
-## Сборка
+## Quick start
 
 ```powershell
-cargo build --release
+bin\bbforge.exe build examples\fox.bbf -o out\fox.bbmodel --png out\fox.png
+bin\bbforge.exe render examples\fox.bbf -o out\walk.gif --anim walk
 ```
 
-Бинарник: `target/release/bbforge.exe`.
+Or drag a `.bbf` file onto `make.bat`.
 
-> Если путь к проекту очень длинный, Windows (MAX_PATH) может сломать сборку
-> (`build_script_build ... os error 2`). Тогда собирайте с коротким `CARGO_TARGET_DIR`, например `C:\bbt`.
+## Use it with AI
 
-## Подключить к ИИ (MCP)
+- **ChatGPT:** paste [PROMPT_CHATGPT.md](PROMPT_CHATGPT.md) as your first message.
+- **Codex / Claude Code / Cursor:** open the folder; agents read [AGENTS.md](AGENTS.md).
+- **MCP server (stdio):** `bbforge.exe mcp`. Tools: `bb_spec`, `bb_build` (returns a preview image), `bb_render`, `bb_inspect`.
 
 ```powershell
 claude mcp add bbforge -- C:\path\to\bbforge.exe mcp
 ```
 
-Инструменты: `bb_spec` (справка по языку, ~700 токенов), `bb_build` (скрипт → .bbmodel + превью-картинка), `bb_render` (png/gif/mp4), `bb_inspect` (дерево костей и габариты).
-
-## CLI
-
-```powershell
-bbforge spec
-bbforge build examples/fox.bbf -o fox.bbmodel --png fox.png --tex fox_tex.png
-bbforge render examples/fox.bbf -o walk.gif --anim walk --size 400
-bbforge render examples/fox.bbf -o spin.gif --turntable 48
-bbforge render examples/chest.bbf -o open.png --anim open --at 1 --view iso
-bbforge render any.bbmodel -o look.png --view quad     # рендер чужой модели из Blockbench
-bbforge inspect examples/fox.bbf
-```
-
-Виды: `front back left right top bottom iso iso2 quad` или `yaw,pitch`. MP4 требует `ffmpeg` в PATH.
-
-## Язык (кратко)
+## The language at a glance
 
 ```
 model fox tex 64x64
@@ -64,23 +54,27 @@ bone body @0,8,0
   bone head @0,9,-5
     box head -3,6,-10 6x6x5 c $o mat fur
     face head.n px 0,2 "....../.k..k."
-  bone fleg_l @-2,5,-3 mirror          # создаст fleg_r
+  bone fleg_l @-2,5,-3 mirror          # also creates fleg_r
     box -3,0,-4 2x5x2 c $k
 anim walk 0.8s
   fleg_l rx wave 30
   fleg_r rx wave 30 phase 0.5
 ```
 
-Полная справка: `bbforge spec` ([src/spec.rs](src/spec.rs)). Материалы: plain skin wood bark stone brick metal fur cloth grass leaves glass scales.
+Full reference: `bbforge spec` ([src/spec.rs](src/spec.rs)). Materials: plain skin wood bark stone brick metal fur cloth grass leaves glass scales.
 
-## Тесты
+## Build from source
 
 ```powershell
+cargo build --release
 cargo test --release
 ```
 
-## Ограничения v0.1
+The binary is `target/release/bbforge.exe`. On Windows, a very long project path can break the build (`build_script_build ... os error 2`, MAX_PATH). Set a short `CARGO_TARGET_DIR`, for example `C:\bbt`.
 
-- Только кубы, без mesh-элементов Blockbench.
-- Импорт `.bbmodel` нужен для рендера и inspect; обратного перевода в DSL пока нет.
-- Анимации только для костей (bone); эффекты и частицы не поддерживаются.
+## Limitations (v0.1)
+
+- Cubes only; Blockbench mesh elements are not supported.
+- `.bbmodel` import is for rendering and `inspect`; there is no conversion back to the DSL yet.
+- Animations are bone-only; no effects or particles.
+- MP4 output needs `ffmpeg` in PATH.
