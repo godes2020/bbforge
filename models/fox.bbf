@@ -1,0 +1,33 @@
+# Fox: mirrored legs, tail, two animations
+model fox tex 64x64 noise 0.06
+pal o=#e07a2e w=#f4efe6 k=#1d1a18 g=#3a2a20 p=#f2a7a0
+
+bone body @0,8,0
+  box body -3,5,-5 6x5x10 c $o mat fur d=$w
+  bone head @0,9,-5
+    box head -3,6,-10 6x6x5 c $o mat fur
+    box snout -1.5,6,-12 3x2x2 c $w
+    box ear_l -2.5,12,-8 2x2x1 c $o n=$k mx
+    face head.n px 0,1 "....../.k..k./......"
+    face head.n rect 0,4,6,2 $w
+    face snout.n px 1,0 "k"
+  bone fleg_l @-2,5,-3 mirror
+    box -3,0,-4 2x5x2 c $g
+  bone bleg_l @-2,5,3 mirror
+    box -3,0,2 2x5x2 c $g
+  bone tail @0,9,5 r -25,0,0
+    box tail -1.5,7.5,5 3x3x7 c $o mat fur
+    box tailtip -1.5,7.5,12 3x3x2 c $w mat fur
+
+anim walk 0.8s loop
+  fleg_l rx wave 30
+  fleg_r rx wave 30 phase 0.5
+  bleg_l rx wave 30 phase 0.5
+  bleg_r rx wave 30
+  tail ry wave 12
+  head rx wave 3 cycles 2
+  body py wave 0.4 cycles 2
+
+anim idle 2s loop
+  tail ry wave 10
+  head rx wave 4 phase 0.25

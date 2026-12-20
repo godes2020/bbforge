@@ -1,0 +1,14 @@
+# Treasure chest with opening lid
+model chest tex 64x64 noise 0.04 edge 0.12
+pal b=#7a4a24 g=#d4a72c k=#2b1d10
+
+bone base @0,0,0
+  box base -7,0,-7 14x10x14 c $b mat wood
+  box band -7.5,1,-7.5 15x1x15 c $g mat metal
+  bone lid @0,10,7
+    box lid -7,10,-7 14x5x14 c $b mat wood u=#8a5a2e
+    box latch -1,7,-8 2x4x1 c $g mat metal
+    face latch.n px 0,1 "../kk"
+
+anim open 1s hold
+  lid rx 0:0 1:-70 smooth
